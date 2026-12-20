@@ -176,8 +176,13 @@ body {
 .btn[data-answer] {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 10px;
+  justify-content: flex-start;
+  gap: 12px;
+  padding-left: 22px;
+}
+.btn[data-region] {
+  text-align: left;
+  padding-left: 22px;
 }
 .btn[data-answer]::before {
   content: "";
