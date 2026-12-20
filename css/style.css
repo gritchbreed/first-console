@@ -1,28 +1,33 @@
+/* 配色：日本版スーパーファミコン本体をモチーフにしたライトグレー＋4色ボタン。ロゴなどのブランド表現は使わない */
 :root {
-  --bg: #12122a;
-  --bg2: #1c1c3d;
-  --panel: #23234a;
-  --line: #3b3b70;
-  --text: #f4f4fb;
-  --muted: #a3a6cc;
-  --accent: #ffd23f;
-  --accent-dark: #c99a10;
-  --x: #f4f4fb;
+  --body: #cfceca;
+  --panel: #ecebe7;
+  --btn: #f6f5f2;
+  --btn-hover: #ffffff;
+  --line: #5b5b63;
+  --dark: #45454d;
+  --text: #2a2a31;
+  --muted: #50505a;
+  --red: #d32f2f;
+  --red-dark: #9e1f1f;
+  --yellow: #f2b705;
+  --green: #16924a;
+  --blue: #2457b3;
   --px: 4px;
   font-family: system-ui, -apple-system, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
 }
 
 * { box-sizing: border-box; }
 
-html { background: var(--bg); color: var(--text); }
+html { background: var(--body); color: var(--text); }
 
 body {
   margin: 0;
   min-height: 100vh;
+  /* 本体の溝のような細い横線 */
   background:
-    radial-gradient(circle at 50% -20%, #2c2c63 0%, transparent 60%),
-    repeating-linear-gradient(0deg, rgba(255,255,255,0.025) 0 2px, transparent 2px 4px),
-    var(--bg);
+    repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.035) 0 2px, transparent 2px 8px),
+    var(--body);
   line-height: 1.7;
   -webkit-font-smoothing: antialiased;
 }
@@ -37,7 +42,7 @@ body {
 }
 
 /* ドット調の枠 */
-.pixel-frame, .panel, .btn, .bubble, .search, .chip {
+.panel, .btn, .bubble, .search, .chip, .app-header {
   border: none;
   box-shadow:
     0 calc(-1 * var(--px)) 0 0 var(--line),
@@ -46,15 +51,40 @@ body {
     var(--px) 0 0 0 var(--line);
 }
 
-.app-header { text-align: center; }
+/* 濃いグレーの帯に4色のライン */
+.app-header {
+  position: relative;
+  text-align: center;
+  background: var(--dark);
+  margin: var(--px);
+  padding: 12px 12px 18px;
+}
+.app-header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 6px;
+  background: linear-gradient(90deg,
+    var(--red) 0 25%, var(--yellow) 25% 50%, var(--green) 50% 75%, var(--blue) 75% 100%);
+}
 
 .logo {
   margin: 0;
   font-size: clamp(1.25rem, 5.5vw, 1.6rem);
   letter-spacing: 0.04em;
   font-weight: 800;
+  color: #f1f0ec;
 }
-.logo span { color: var(--accent); }
+/* 「当てます」の4文字を4色に */
+.logo span {
+  background: linear-gradient(90deg,
+    #ff6b6b 0 25%, var(--yellow) 25% 50%, #4cd07d 50% 75%, #6f9cff 75% 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
 
 .stage {
   display: flex;
@@ -79,29 +109,24 @@ body {
 .bubble {
   position: relative;
   flex: 1;
-  margin: 0;
+  margin: 0 var(--px);
   padding: 10px 14px;
-  background: var(--text);
-  color: var(--bg);
+  background: #ffffff;
+  color: var(--text);
   font-weight: 700;
   min-height: 3.2em;
   display: flex;
   align-items: center;
-  box-shadow:
-    0 calc(-1 * var(--px)) 0 0 var(--text),
-    0 var(--px) 0 0 var(--text),
-    calc(-1 * var(--px)) 0 0 0 var(--text),
-    var(--px) 0 0 0 var(--text);
 }
 .bubble::before {
   content: "";
   position: absolute;
-  left: -14px;
+  left: -16px;
   top: 50%;
   width: 8px;
   height: 8px;
-  background: var(--text);
-  box-shadow: -4px 4px 0 0 var(--text);
+  background: var(--line);
+  box-shadow: -4px 4px 0 0 var(--line);
   transform: translateY(-50%);
 }
 
@@ -121,7 +146,7 @@ body {
 
 .qnum {
   font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-  color: var(--accent);
+  color: var(--blue);
   font-weight: 700;
   letter-spacing: 0.08em;
 }
@@ -136,30 +161,50 @@ body {
   font-weight: 700;
   font-size: 1rem;
   color: var(--text);
-  background: var(--bg2);
+  background: var(--btn);
   padding: 12px 16px;
   margin: 0 var(--px);
   cursor: pointer;
   transition: transform 0.05s steps(1);
   -webkit-tap-highlight-color: transparent;
 }
-.btn:hover { background: #2a2a58; }
+.btn:hover { background: var(--btn-hover); }
 .btn:active { transform: translateY(2px); }
-.btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 6px; }
+.btn:focus-visible { outline: 3px solid var(--blue); outline-offset: 6px; }
+
+/* 回答ボタンの丸いボタン飾り */
+.btn[data-answer] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.btn[data-answer]::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.25);
+}
+.btn[data-answer="yes"]::before { background: var(--red); }
+.btn[data-answer="probably"]::before { background: var(--yellow); }
+.btn[data-answer="unknown"]::before { background: #a9a8a4; }
+.btn[data-answer="probablyNot"]::before { background: var(--green); }
+.btn[data-answer="no"]::before { background: var(--blue); }
 
 .btn-primary {
-  background: var(--accent);
-  color: var(--bg);
+  background: var(--red);
+  color: #ffffff;
   box-shadow:
-    0 calc(-1 * var(--px)) 0 0 var(--accent-dark),
-    0 var(--px) 0 0 var(--accent-dark),
-    calc(-1 * var(--px)) 0 0 0 var(--accent-dark),
-    var(--px) 0 0 0 var(--accent-dark);
+    0 calc(-1 * var(--px)) 0 0 var(--red-dark),
+    0 var(--px) 0 0 var(--red-dark),
+    calc(-1 * var(--px)) 0 0 0 var(--red-dark),
+    var(--px) 0 0 0 var(--red-dark);
 }
-.btn-primary:hover { background: #ffdd66; }
+.btn-primary:hover { background: #e04343; }
 
-.btn-x { background: #000; color: var(--x); }
-.btn-x:hover { background: #222; }
+.btn-x { background: #000000; color: #ffffff; }
+.btn-x:hover { background: #222222; }
 
 .btn-link {
   background: transparent;
@@ -184,14 +229,15 @@ body {
 .meter-bar {
   flex: 1;
   height: 10px;
-  background: var(--bg2);
+  background: var(--btn);
   box-shadow: 0 0 0 2px var(--line);
 }
 .meter-fill {
   display: block;
   height: 100%;
   width: 0;
-  background: repeating-linear-gradient(90deg, var(--accent) 0 8px, var(--accent-dark) 8px 10px);
+  background: repeating-linear-gradient(90deg,
+    var(--red) 0 10px, var(--yellow) 10px 20px, var(--green) 20px 30px, var(--blue) 30px 40px);
   transition: width 0.4s steps(8);
 }
 
@@ -200,7 +246,7 @@ body {
 .card-name {
   font-size: clamp(1.3rem, 6vw, 1.7rem);
   font-weight: 800;
-  color: var(--accent);
+  color: var(--blue);
   line-height: 1.4;
 }
 .card-meta { color: var(--muted); font-size: 0.9rem; }
@@ -210,6 +256,7 @@ body {
   font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   font-weight: 700;
   font-size: 1.1rem;
+  color: #b8262a;
 }
 
 .choices { display: flex; flex-wrap: wrap; gap: 12px; padding: 4px; }
@@ -218,11 +265,11 @@ body {
   font: inherit;
   font-size: 0.9rem;
   color: var(--text);
-  background: var(--bg2);
+  background: var(--btn);
   padding: 6px 10px;
   cursor: pointer;
 }
-.chip:hover { background: #2a2a58; }
+.chip:hover { background: var(--btn-hover); }
 
 .search {
   width: calc(100% - 2 * var(--px));
@@ -230,17 +277,12 @@ body {
   font: inherit;
   padding: 10px 12px;
   color: var(--text);
-  background: var(--bg);
+  background: #ffffff;
 }
-.search:focus { outline: 3px solid var(--accent); outline-offset: 4px; }
+.search:focus { outline: 3px solid var(--blue); outline-offset: 4px; }
 
 .app-footer { text-align: center; margin-top: 8px; }
 .app-footer p { margin: 0; }
-
-@media (prefers-reduced-motion: reduce) {
-  .mascot.bounce { animation: none; }
-  .meter-fill { transition: none; }
-}
 
 a.btn { display: block; text-align: center; text-decoration: none; }
 h1.card-name { margin: 0 0 8px; }
@@ -248,10 +290,15 @@ h1.card-name { margin: 0 0 8px; }
 .code {
   margin: 0 0 8px;
   padding: 10px 12px;
-  background: var(--bg);
-  color: var(--accent);
+  background: var(--dark);
+  color: var(--yellow);
   font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   font-size: 0.9rem;
   overflow-x: auto;
   user-select: all;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mascot.bounce { animation: none; }
+  .meter-fill { transition: none; }
 }

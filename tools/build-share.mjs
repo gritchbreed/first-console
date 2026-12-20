@@ -39,6 +39,7 @@ function page(c) {
 <meta property="og:image" content="${SITE}assets/og.png">
 <meta property="og:url" content="${esc(url)}">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#cfceca">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../css/style.css">
 <script type="module" src="r.js"></script>

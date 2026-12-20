@@ -21,21 +21,26 @@ const html = `<!DOCTYPE html>
   body {
     font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", system-ui, sans-serif;
     background:
-      radial-gradient(circle at 50% -20%, #2c2c63 0%, transparent 60%),
-      repeating-linear-gradient(0deg, rgba(255,255,255,0.03) 0 3px, transparent 3px 6px),
-      #12122a;
-    color: #f4f4fb;
+      repeating-linear-gradient(180deg, rgba(0,0,0,0.04) 0 3px, transparent 3px 12px),
+      #cfceca;
+    color: #2a2a31;
     display: flex; align-items: center; justify-content: center; gap: 64px;
   }
   .m { width: 300px; height: 279px; }
   .m svg { width: 100%; height: 100%; }
   h1 { margin: 0; font-size: 76px; line-height: 1.25; font-weight: 800; letter-spacing: 0.02em; }
-  h1 span { color: #ffd23f; }
-  p { margin: 24px 0 0; font-size: 34px; color: #a3a6cc; font-weight: 700; }
-  .frame { position: absolute; inset: 24px; box-shadow: 0 0 0 8px #3b3b70; pointer-events: none; }
+  h1 span {
+    background: linear-gradient(90deg, #d32f2f 0 25%, #e0a800 25% 50%, #16924a 50% 75%, #2457b3 75% 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  p { margin: 24px 0 0; font-size: 34px; color: #5f5f68; font-weight: 700; }
+  .frame { position: absolute; inset: 24px; box-shadow: 0 0 0 8px #5b5b63; pointer-events: none; }
+  .bar { position: absolute; left: 24px; right: 24px; bottom: 24px; height: 16px;
+    background: linear-gradient(90deg, #d32f2f 0 25%, #f2b705 25% 50%, #16924a 50% 75%, #2457b3 75% 100%); }
 </style></head>
 <body>
   <div class="frame"></div>
+  <div class="bar"></div>
   <div class="m">${mascotSvgString('happy')}</div>
   <div>
     <h1>はじめての<br>ゲーム機、<span>当てます</span></h1>
