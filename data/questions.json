@@ -238,5 +238,5 @@
 {"id":"q_pricey","text":"ソフト1本が1万円を超えることがあった？","text_en":"Did some games cost $70 or more back then?","when":{"tag":"pricey-carts"},"p":[0.8,0.1],"weight":1.1},
 {"id":"q_16bit_hype","text":"「16ビット」という言葉にワクワクした？","text_en":"Did the words '16-bit' get you hyped?","when":{"tag":"16bit"},"p":[0.8,0.08],"weight":1.15},
 {"id":"q_tvbuiltin","text":"ゲーム機がテレビと一体になっていて、テレビにそのままカセットを差した？","text_en":"Was the console built right into the TV, so you plugged cartridges straight into the set?","when":{"tag":"tv-builtin"},"p":[0.9,0.02],"weight":1.2},
-{"id":"q_crisp","text":"友達の家のファミコンより、なぜか画面がくっきりきれいだった？","text_en":"Was the picture weirdly sharper than on your friends' NES?","when":{"tag":"sharp-picture"},"p":[0.75,0.06]}
+{"id":"q_crisp","text":"友達の家のゲーム機より、なぜか画面がくっきりきれいだった？","text_en":"Was the picture weirdly sharper than on your friends' consoles?","when":{"tag":"sharp-picture"},"p":[0.75,0.06]}
 ]
