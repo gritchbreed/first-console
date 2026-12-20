@@ -1,0 +1,14 @@
+{
+  "name": "first-console",
+  "private": true,
+  "type": "module",
+  "description": "はじめてのゲーム機、当てます",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test",
+    "validate": "node tools/validate.mjs",
+    "simulate": "node tools/simulate.mjs",
+    "build": "node tools/build-share.mjs && node tools/og.mjs",
+    "serve": "python3 -m http.server 8000"
+  }
+}

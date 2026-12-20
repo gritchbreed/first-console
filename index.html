@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>はじめてのゲーム機、当てます</title>
+<meta name="description" content="質問に答えるだけで、あなたが最初に手にしたゲーム機をハジメが当てます。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="はじめてのゲーム機、当てます">
+<meta property="og:description" content="質問に答えるだけで、あなたが最初に手にしたゲーム機をハジメが当てます。">
+<meta property="og:image" content="https://gritchbreed.github.io/first-console/assets/og.png">
+<meta property="og:url" content="https://gritchbreed.github.io/first-console/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<main class="app">
+  <header class="app-header">
+    <h1 class="logo">はじめてのゲーム機、<span>当てます</span></h1>
+  </header>
+
+  <div class="stage">
+    <div class="mascot" id="mascot" aria-hidden="true"></div>
+    <p class="bubble" id="bubble" aria-live="polite">データを読み込み中…</p>
+  </div>
+
+  <!-- 開始 -->
+  <section class="screen" id="screen-start" hidden>
+    <div class="panel">
+      <p>あなたが最初に「自分のもの」にしたゲーム機を思い浮かべてください。</p>
+      <p class="note">自分で買った・買ってもらった・お下がり、どれでもOK。家庭用・携帯機・一部のパソコンまで、国内外 <span id="console-count">--</span> 機種から当てます。</p>
+    </div>
+    <button class="btn btn-primary" id="btn-start" type="button">はじめる</button>
+  </section>
+
+  <!-- 地域 -->
+  <section class="screen" id="screen-region" hidden>
+    <div class="panel"><p class="question">そのゲーム機、どこで手に入れた？</p></div>
+    <div class="answers">
+      <button class="btn" type="button" data-region="jp">日本</button>
+      <button class="btn" type="button" data-region="na">北米</button>
+      <button class="btn" type="button" data-region="eu">ヨーロッパ</button>
+      <button class="btn" type="button" data-region="other">その他の国・地域</button>
+    </div>
+  </section>
+
+  <!-- 質問 -->
+  <section class="screen" id="screen-question" hidden>
+    <div class="meter" aria-hidden="true">
+      <span class="meter-label">ハジメの確信度</span>
+      <span class="meter-bar"><span class="meter-fill" id="meter-fill"></span></span>
+    </div>
+    <div class="panel">
+      <p class="qnum" id="qnum">Q.1</p>
+      <p class="question" id="question-text"></p>
+    </div>
+    <div class="answers">
+      <button class="btn" type="button" data-answer="yes">はい</button>
+      <button class="btn" type="button" data-answer="probably">たぶん</button>
+      <button class="btn" type="button" data-answer="unknown">わからない</button>
+      <button class="btn" type="button" data-answer="probablyNot">たぶん違う</button>
+      <button class="btn" type="button" data-answer="no">いいえ</button>
+    </div>
+    <button class="btn btn-link" id="btn-undo" type="button">ひとつ前に戻る</button>
+  </section>
+
+  <!-- 推測 -->
+  <section class="screen" id="screen-guess" hidden>
+    <div class="panel card">
+      <p class="card-label">あなたのはじめてのゲーム機は…</p>
+      <p class="card-name" id="guess-name"></p>
+      <p class="card-meta" id="guess-meta"></p>
+    </div>
+    <div class="answers two">
+      <button class="btn btn-primary" id="btn-correct" type="button">そう！</button>
+      <button class="btn" id="btn-wrong" type="button">ちがう</button>
+    </div>
+  </section>
+
+  <!-- 正解 -->
+  <section class="screen" id="screen-win" hidden>
+    <div class="panel card">
+      <p class="card-label">あなたのはじめてのゲーム機</p>
+      <p class="card-name" id="win-name"></p>
+      <p class="card-meta" id="win-meta"></p>
+      <p class="card-comment" id="win-comment"></p>
+      <p class="card-score" id="win-score"></p>
+    </div>
+    <button class="btn btn-x" id="btn-share-win" type="button">結果を X でシェア</button>
+    <button class="btn" type="button" data-action="restart">もう一度あそぶ</button>
+  </section>
+
+  <!-- 敗北 -->
+  <section class="screen" id="screen-lose" hidden>
+    <div class="panel">
+      <p>正解を教えてください。シェアするときに使います（どこにも送信されません）。</p>
+      <p class="sub">もしかして…</p>
+      <div class="choices" id="lose-candidates"></div>
+      <label class="sub" for="lose-search">リストにないときは検索</label>
+      <input class="search" id="lose-search" type="search" placeholder="機種名の一部（例：サターン）" autocomplete="off">
+      <div class="choices" id="lose-results"></div>
+    </div>
+    <div class="panel card" id="lose-picked" hidden>
+      <p class="card-label">正解は</p>
+      <p class="card-name" id="lose-name"></p>
+      <p class="card-meta" id="lose-meta"></p>
+      <p class="card-comment" id="lose-comment"></p>
+    </div>
+    <button class="btn btn-x" id="btn-share-lose" type="button">結果を X でシェア</button>
+    <button class="btn" type="button" data-action="restart">もう一度あそぶ</button>
+  </section>
+
+  <section class="screen" id="screen-error" hidden>
+    <div class="panel"><p>データを読み込めませんでした。ページを再読み込みしてください。</p></div>
+  </section>
+
+  <footer class="app-footer">
+    <p>機種データには誤りが含まれる場合があります。記載の製品名は各社の商標です。本サイトは各社とは関係のないファンメイドのネタサイトです。</p>
+  </footer>
+</main>
+</body>
+</html>
