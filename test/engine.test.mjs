@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import {
   parseTags, evalCondition, questionProb, priorWeight, createGame, applyAnswer, nextStep,
   rejectGuess, acceptGuess, chooseQuestion, entropy, expectedEntropy, CONFIG, createRng,
+  questionsForLang,
 } from '../js/engine.js';
 
 const A = { id: 'a', name: 'テスト機A', year: { jp: 1990 }, end: 1999, type: 'home', media: ['cartridge'], origin: 'jp', sales: 10, tags: ['x', 'y:0.5'] };
@@ -120,4 +121,29 @@ test('実データ: 全機種が正しく読み込め、確率が範囲内に収
   const qs = JSON.parse(readFileSync(new URL('../data/questions.json', import.meta.url)));
   const s = createGame({ consoles: cs, questions: qs, region: 'jp', seed: 1 });
   for (const row of s.probs) for (const p of row) assert.ok(p >= CONFIG.pMin && p <= CONFIG.pMax);
+});
+
+test('questionsForLang: locale のない質問は両方、ja/en は片方だけ', () => {
+  const qs = [{ id: 'common' }, { id: 'jaonly', locale: 'ja' }, { id: 'enonly', locale: 'en' }];
+  assert.deepEqual(questionsForLang(qs, 'ja').map((q) => q.id), ['common', 'jaonly']);
+  assert.deepEqual(questionsForLang(qs, 'en').map((q) => q.id), ['common', 'enonly']);
+  assert.deepEqual(questionsForLang(qs).map((q) => q.id), ['common', 'jaonly']);
+});
+
+test('nameHasDigit: 英語版は name_en を見る', () => {
+  const c = { ...A, name: 'スーパーファミコン', name_en: 'Super NES 2' };
+  assert.equal(evalCondition({ nameHasDigit: true }, c, { lang: 'ja' }), 0);
+  assert.equal(evalCondition({ nameHasDigit: true }, c, { lang: 'en' }), 1);
+  // name_en がなければ name に戻る
+  assert.equal(evalCondition({ nameHasDigit: true }, B, { lang: 'en' }), 1);
+});
+
+test('実データ: 英語版の質問は英語の文を持ち、日本語版だけの質問は英語版に出ない', () => {
+  const questions = JSON.parse(readFileSync(new URL('../data/questions.json', import.meta.url)));
+  const en = questionsForLang(questions, 'en');
+  const ja = questionsForLang(questions, 'ja');
+  assert.ok(en.every((q) => q.text_en));
+  assert.ok(ja.every((q) => q.text));
+  assert.ok(!en.some((q) => q.locale === 'ja'));
+  assert.ok(!ja.some((q) => q.locale === 'en'));
 });

@@ -1,10 +1,11 @@
 // 画面の状態管理と描画。ユーザー入力や URL 由来の値は textContent でのみ表示する。
 import {
   createGame, nextStep, applyAnswer, rejectGuess, acceptGuess, ranking, topCandidate,
-  questionCount, releaseYear,
+  questionCount, releaseYear, questionsForLang,
 } from './engine.js';
-import { shareText, shareUrl, intentUrl } from './share.js';
+import { shareText, shareUrl, intentUrl, wikiLink } from './share.js';
 import { createMascot } from './mascot.js';
+import { STRINGS, localized } from './i18n.js';
 
 const $ = (id) => document.getElementById(id);
 const SCREENS = ['start', 'region', 'question', 'guess', 'win', 'lose', 'error'];
@@ -18,15 +19,11 @@ let current = null; // nextStep の結果
 let losePick = null;
 let busy = false; // 「ちがう」の後の演出中は操作を受け付けない
 
-const LINES = {
-  start: 'あなたが初めて手にしたゲーム機、ぼくが当ててみせるよ！',
-  region: 'まずは、どこで手に入れたか教えて。',
-  thinking: ['ふむふむ…', 'なるほど…', '見えてきたぞ…', 'うーん、どれだろう…', 'あと少しで分かりそう…'],
-  guess: 'ひらめいた！ これでしょ？',
-  wrong: 'くっ…！ もう少し質問させて！',
-  win: 'やった！ 当たった！',
-  lose: 'まいった…！ 正解を教えて。',
-};
+// 言語は <html lang> で決める（en/index.html は tools/build-share.mjs が生成する）
+const LANG = document.documentElement.lang === 'en' ? 'en' : 'ja';
+const T = STRINGS[LANG];
+const LINES = T.lines;
+const nameOf = (c) => localized(c, 'name', LANG);
 
 function show(name) {
   for (const s of SCREENS) $(`screen-${s}`).hidden = s !== name;
@@ -42,8 +39,22 @@ function say(text, face = 'normal') {
 }
 
 function metaText(c) {
-  const year = releaseYear(c, setup?.region);
-  return `${c.maker}・${year}年発売`;
+  return T.meta(localized(c, 'maker', LANG), releaseYear(c, setup?.region));
+}
+
+// Wikipedia へのリンク。記事がなければ隠す。href と textContent だけを設定する。
+function renderWiki(prefix, c) {
+  const link = wikiLink(c.wiki, LANG);
+  const a = $(`${prefix}-wiki-link`);
+  $(`${prefix}-wiki`).hidden = !link;
+  if (!link) {
+    a.removeAttribute('href');
+    return;
+  }
+  a.href = link.url;
+  a.textContent = T.wiki[link.lang];
+  if (link.lang !== LANG) a.hreflang = link.lang;
+  else a.removeAttribute('hreflang');
 }
 
 function start() {
@@ -55,13 +66,13 @@ function start() {
 function begin(region) {
   setup = { region, seed: (Math.random() * 2 ** 31) >>> 0 };
   actions = [];
-  state = createGame({ consoles, questions, region, seed: setup.seed });
+  state = createGame({ consoles, questions, region, seed: setup.seed, lang: LANG });
   advance();
 }
 
 // 操作ログから状態を作り直す（ひとつ前に戻る用）
 function replay() {
-  state = createGame({ consoles, questions, region: setup.region, seed: setup.seed });
+  state = createGame({ consoles, questions, region: setup.region, seed: setup.seed, lang: LANG });
   for (const a of actions) {
     if (a.type === 'answer') {
       nextStep(state); // 乱数の消費をそろえる
@@ -82,20 +93,20 @@ function advance() {
 function renderQuestion() {
   const n = questionCount(state) + 1;
   $('qnum').textContent = `Q.${n}`;
-  $('question-text').textContent = questions[current.index].text;
+  $('question-text').textContent = localized(questions[current.index], 'text', LANG);
   const top = topCandidate(state);
   const conf = top >= 0 ? state.post[top] : 0;
   $('meter-fill').style.width = `${Math.round(conf * 100)}%`;
   $('btn-undo').hidden = !actions.some((a) => a.type === 'answer');
   show('question');
   const lines = LINES.thinking;
-  if (n === 1) say('じゃあ、質問をはじめるよ！');
+  if (n === 1) say(LINES.firstQuestion);
   else say(lines[Math.min(lines.length - 1, Math.floor(conf * lines.length))], 'think');
 }
 
 function renderGuess() {
   const c = consoles[current.index];
-  $('guess-name').textContent = c.name;
+  $('guess-name').textContent = nameOf(c);
   $('guess-meta').textContent = metaText(c);
   show('guess');
   say(LINES.guess, 'surprise');
@@ -105,10 +116,11 @@ function renderWin(ci) {
   const c = consoles[ci];
   const n = questionCount(state);
   const g = state.guesses.length;
-  $('win-name').textContent = c.name;
+  $('win-name').textContent = nameOf(c);
   $('win-meta').textContent = metaText(c);
-  $('win-comment').textContent = c.comment;
-  $('win-score').textContent = g === 1 ? `${n}問で正解！` : `${n}問・${g}回目の推測で正解！`;
+  $('win-comment').textContent = localized(c, 'comment', LANG);
+  $('win-score').textContent = T.score(n, g);
+  renderWiki('win', c);
   show('win');
   say(LINES.win, 'happy');
 }
@@ -117,7 +129,7 @@ function choiceButton(c) {
   const b = document.createElement('button');
   b.type = 'button';
   b.className = 'chip';
-  b.textContent = c.name;
+  b.textContent = nameOf(c);
   b.addEventListener('click', () => pickLose(c));
   return b;
 }
@@ -146,22 +158,26 @@ function normalizeName(s) {
 function searchConsoles(q) {
   const key = normalizeName(q);
   if (!key) return [];
-  return consoles.filter((c) => normalizeName(`${c.name}${c.maker}${c.id}`).includes(key)).slice(0, 12);
+  // 日英どちらの名前・メーカー名でも探せるようにする
+  return consoles
+    .filter((c) => [c.name, c.name_en, c.maker, c.maker_en, c.id].some((f) => f && normalizeName(f).includes(key)))
+    .slice(0, 12);
 }
 
 function pickLose(c) {
   losePick = c;
-  $('lose-name').textContent = c.name;
+  $('lose-name').textContent = nameOf(c);
   $('lose-meta').textContent = metaText(c);
-  $('lose-comment').textContent = c.comment;
+  $('lose-comment').textContent = localized(c, 'comment', LANG);
+  renderWiki('lose', c);
   $('lose-picked').hidden = false;
-  say(`${c.name}だったのか…！ 次は当てるよ。`, 'sad');
+  say(T.revealed(nameOf(c)), 'sad');
 }
 
 function openShare({ id, name, n, g, win }) {
   const url = shareUrl(new URL('./', location.href).href, id, { n, g, win });
-  const text = shareText({ name, n, g, win });
-  window.open(intentUrl(text, url), '_blank', 'noopener');
+  const text = shareText({ name, n, g, win }, LANG);
+  window.open(intentUrl(text, url, LANG), '_blank', 'noopener');
 }
 
 function bind() {
@@ -206,30 +222,37 @@ function bind() {
   $('btn-share-win').addEventListener('click', () => {
     const g = state.guesses.find((x) => x.correct);
     const c = consoles[g.index];
-    openShare({ id: c.id, name: c.name, n: questionCount(state), g: state.guesses.length, win: true });
+    openShare({ id: c.id, name: nameOf(c), n: questionCount(state), g: state.guesses.length, win: true });
   });
   $('btn-share-lose').addEventListener('click', () => {
-    openShare({ id: losePick?.id ?? null, name: losePick?.name ?? null, n: questionCount(state), g: state.guesses.length, win: false });
+    openShare({ id: losePick?.id ?? null, name: losePick ? nameOf(losePick) : null, n: questionCount(state), g: state.guesses.length, win: false });
   });
   document.querySelectorAll('[data-action="restart"]').forEach((b) => b.addEventListener('click', start));
+}
+
+// js/ からの相対パスで読む（/ と /en/ のどちらのページからでも同じファイルを指す）
+async function loadJson(path) {
+  const r = await fetch(new URL(path, import.meta.url));
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
 }
 
 async function init() {
   bind();
   try {
     const [c, q] = await Promise.all([
-      fetch('data/consoles.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }),
-      fetch('data/questions.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }),
+      loadJson('../data/consoles.json'),
+      loadJson('../data/questions.json'),
     ]);
     consoles = c;
-    questions = q;
+    questions = questionsForLang(q, LANG);
     $('console-count').textContent = String(consoles.length);
     show('start');
     say(LINES.start);
   } catch (e) {
     console.error(e);
     show('error');
-    say('うわっ、データが読めなかった…', 'sad');
+    say(LINES.loadError, 'sad');
   }
 }
 

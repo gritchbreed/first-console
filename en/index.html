@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="snes">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I&#39;ll Guess Your First Console</title>
+<meta name="description" content="Answer a few questions and Hajime will guess the very first game console you owned.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="I&#39;ll Guess Your First Console">
+<meta property="og:description" content="Answer a few questions and Hajime will guess the very first game console you owned.">
+<meta property="og:image" content="https://gritchbreed.github.io/first-console/assets/og-en.png">
+<meta property="og:url" content="https://gritchbreed.github.io/first-console/en/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#c8c8d2">
+<link rel="alternate" hreflang="ja" href="https://gritchbreed.github.io/first-console/">
+<link rel="alternate" hreflang="en" href="https://gritchbreed.github.io/first-console/en/">
+<link rel="alternate" hreflang="x-default" href="https://gritchbreed.github.io/first-console/">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/style.css">
+<script type="module" src="../js/main.js"></script>
+</head>
+<body>
+<main class="app">
+  <header class="app-header">
+    <h1 class="logo"><span data-i18n="logo-main">I&#39;ll Guess Your </span><span class="accent" data-i18n="logo-accent">First Console</span></h1>
+    <a class="lang-switch" href="../" hreflang="ja" lang="ja" data-i18n="lang-switch">日本語</a>
+  </header>
+
+  <div class="stage">
+    <div class="mascot" id="mascot" aria-hidden="true"></div>
+    <p class="bubble" id="bubble" aria-live="polite" data-i18n="loading">Loading data…</p>
+  </div>
+
+  <!-- 開始 -->
+  <section class="screen" id="screen-start" hidden>
+    <div class="panel">
+      <p data-i18n="start-lead">Think of the first game console that was truly yours.</p>
+      <p class="note" data-i18n="start-note">Bought it yourself, got it as a gift, or a hand-me-down: all count. Home consoles, handhelds and even a few home computers: I pick from <span id="console-count">--</span> systems worldwide.</p>
+    </div>
+    <button class="btn btn-primary" id="btn-start" type="button" data-i18n="start-btn">Start</button>
+  </section>
+
+  <!-- 地域 -->
+  <section class="screen" id="screen-region" hidden>
+    <div class="panel"><p class="question" data-i18n="region-q">Where did you get that console?</p></div>
+    <div class="answers">
+      <button class="btn" type="button" data-region="jp" data-i18n="region-jp">Japan</button>
+      <button class="btn" type="button" data-region="na" data-i18n="region-na">North America</button>
+      <button class="btn" type="button" data-region="eu" data-i18n="region-eu">Europe</button>
+      <button class="btn" type="button" data-region="other" data-i18n="region-other">Somewhere else</button>
+    </div>
+  </section>
+
+  <!-- 質問 -->
+  <section class="screen" id="screen-question" hidden>
+    <div class="meter" aria-hidden="true">
+      <span class="meter-label" data-i18n="meter-label">Hajime&#39;s confidence</span>
+      <span class="meter-bar"><span class="meter-fill" id="meter-fill"></span></span>
+    </div>
+    <div class="panel">
+      <p class="qnum" id="qnum">Q.1</p>
+      <p class="question" id="question-text"></p>
+    </div>
+    <div class="answers">
+      <button class="btn" type="button" data-answer="yes" data-i18n="ans-yes">Yes</button>
+      <button class="btn" type="button" data-answer="probably" data-i18n="ans-probably">Probably</button>
+      <button class="btn" type="button" data-answer="unknown" data-i18n="ans-unknown">Don&#39;t know</button>
+      <button class="btn" type="button" data-answer="probablyNot" data-i18n="ans-probablyNot">Probably not</button>
+      <button class="btn" type="button" data-answer="no" data-i18n="ans-no">No</button>
+    </div>
+    <button class="btn btn-link" id="btn-undo" type="button" data-i18n="undo">Go back one question</button>
+  </section>
+
+  <!-- 推測 -->
+  <section class="screen" id="screen-guess" hidden>
+    <div class="panel card">
+      <p class="card-label" data-i18n="guess-label">Your first game console is…</p>
+      <p class="card-name" id="guess-name"></p>
+      <p class="card-meta" id="guess-meta"></p>
+    </div>
+    <div class="answers two">
+      <button class="btn btn-primary" id="btn-correct" type="button" data-i18n="btn-correct">That&#39;s it!</button>
+      <button class="btn" id="btn-wrong" type="button" data-i18n="btn-wrong">Nope</button>
+    </div>
+  </section>
+
+  <!-- 正解 -->
+  <section class="screen" id="screen-win" hidden>
+    <div class="panel card">
+      <p class="card-label" data-i18n="win-label">Your first game console</p>
+      <p class="card-name" id="win-name"></p>
+      <p class="card-meta" id="win-meta"></p>
+      <p class="card-comment" id="win-comment"></p>
+      <p class="card-score" id="win-score"></p>
+      <p class="card-wiki" id="win-wiki" hidden><a id="win-wiki-link" href="#" target="_blank" rel="noopener noreferrer"></a></p>
+    </div>
+    <button class="btn btn-x" id="btn-share-win" type="button" data-i18n="share">Share on X</button>
+    <button class="btn" type="button" data-action="restart" data-i18n="restart">Play again</button>
+  </section>
+
+  <!-- 敗北 -->
+  <section class="screen" id="screen-lose" hidden>
+    <div class="panel">
+      <p data-i18n="lose-lead">Tell me the right answer. It is only used for your share post and is never sent anywhere.</p>
+      <p class="sub" data-i18n="lose-maybe">Was it one of these?</p>
+      <div class="choices" id="lose-candidates"></div>
+      <label class="sub" for="lose-search" data-i18n="lose-search-label">Not in the list? Search</label>
+      <input class="search" id="lose-search" type="search" placeholder="Part of the name (e.g. Saturn)" data-i18n-placeholder="lose-search-ph" autocomplete="off">
+      <div class="choices" id="lose-results"></div>
+    </div>
+    <div class="panel card" id="lose-picked" hidden>
+      <p class="card-label" data-i18n="lose-label">The answer was</p>
+      <p class="card-name" id="lose-name"></p>
+      <p class="card-meta" id="lose-meta"></p>
+      <p class="card-comment" id="lose-comment"></p>
+      <p class="card-wiki" id="lose-wiki" hidden><a id="lose-wiki-link" href="#" target="_blank" rel="noopener noreferrer"></a></p>
+    </div>
+    <button class="btn btn-x" id="btn-share-lose" type="button" data-i18n="share">Share on X</button>
+    <button class="btn" type="button" data-action="restart" data-i18n="restart">Play again</button>
+  </section>
+
+  <section class="screen" id="screen-error" hidden>
+    <div class="panel"><p data-i18n="load-error">Couldn&#39;t load the data. Please reload the page.</p></div>
+  </section>
+
+  <!-- file:// で開かれたときの案内（ブラウザが ES Modules と fetch をブロックするため） -->
+  <section class="screen" id="screen-file" hidden>
+    <div class="panel">
+      <p data-i18n="file-lead">This page doesn&#39;t work when opened directly as a file (file://). Please open it through a local server.</p>
+      <p class="sub" data-i18n="file-sub">For example, open a terminal in the site folder and run:</p>
+      <pre class="code">python3 -m http.server 8000</pre>
+      <p class="note" data-i18n="file-note">Then open http://localhost:8000/en/ in your browser.</p>
+    </div>
+  </section>
+
+  <footer class="app-footer">
+    <p data-i18n="footer">The console data may contain errors. Product names are trademarks of their respective owners. This is an unofficial fan-made joke site with no affiliation to any of these companies.</p>
+  </footer>
+</main>
+<script>
+  // file:// ではモジュール（js/main.js）が読み込まれないので、通常のスクリプトで案内を出す
+  if (location.protocol === 'file:') {
+    document.getElementById('screen-file').hidden = false;
+    document.getElementById('bubble').textContent = document.documentElement.lang === 'en'
+      ? "I can't move like this… Please open me through a local server!"
+      : 'このままだと動けないんだ…。ローカルサーバーで開いてね！';
+    var img = document.createElement('img');
+    img.src = document.querySelector('link[rel="icon"]').href;
+    img.alt = '';
+    img.style.width = '100%';
+    document.getElementById('mascot').appendChild(img);
+  }
+</script>
+</body>
+</html>

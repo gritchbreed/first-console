@@ -90,7 +90,8 @@ export function evalCondition(cond, c, ctx = {}) {
     const hi = Math.min(b, end);
     v = hi < lo ? 0 : (hi - lo + 1) / (end - start + 1);
   } else if (cond.nameHasDigit !== undefined) {
-    const has = /[0-9０-９²]/.test(c.name);
+    const name = ctx.lang === 'en' ? (c.name_en ?? c.name) : c.name;
+    const has = /[0-9０-９²]/.test(name);
     v = has === cond.nameHasDigit ? 1 : 0;
   } else if (cond.any !== undefined) {
     v = Math.max(0, ...cond.any.map((x) => evalCondition(x, c, ctx)));
@@ -154,14 +155,20 @@ export function expectedEntropy(post, probs) {
   return py * hy + pn * hn;
 }
 
-export function createGame({ consoles, questions, region = 'jp', seed = Date.now() }) {
-  const ctx = { region };
+// 言語に合う質問だけに絞る（locale がない質問は両方の言語で使う）
+export function questionsForLang(questions, lang = 'ja') {
+  return questions.filter((q) => !q.locale || q.locale === lang);
+}
+
+export function createGame({ consoles, questions, region = 'jp', seed = Date.now(), lang = 'ja' }) {
+  const ctx = { region, lang };
   const probs = questions.map((q) => consoles.map((c) => questionProb(q, c, ctx)));
   const post = normalize(consoles.map((c) => priorWeight(c, region)));
   return {
     consoles,
     questions,
     region,
+    lang,
     probs,
     post,
     asked: new Set(),

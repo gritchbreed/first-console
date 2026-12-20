@@ -4,6 +4,7 @@ import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseTags, evalCondition, REGIONS } from '../js/engine.js';
+import { buildAll, escapeHtml } from './build-share.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const consoles = JSON.parse(readFileSync(join(root, 'data/consoles.json'), 'utf8'));
@@ -22,7 +23,12 @@ for (const c of consoles) {
   if (!c.id || !/^[a-z0-9]+$/.test(c.id)) errors.push(`${where}: id は英小文字と数字のみ`);
   if (ids.has(c.id)) errors.push(`${where}: id が重複`);
   ids.add(c.id);
-  for (const k of ['name', 'maker', 'comment']) if (!c[k]) errors.push(`${where}: ${k} がない`);
+  for (const k of ['name', 'maker', 'comment', 'name_en', 'maker_en', 'comment_en']) if (!c[k]) errors.push(`${where}: ${k} がない`);
+  if (!c.wiki || typeof c.wiki !== 'object') errors.push(`${where}: wiki がない（記事がなければ {}）`);
+  else for (const [l, t] of Object.entries(c.wiki)) {
+    if (!['ja', 'en'].includes(l)) errors.push(`${where}: wiki の言語が不正 (${l})`);
+    if (typeof t !== 'string' || !t || /[<>"]/.test(t)) errors.push(`${where}: wiki.${l} の記事名が不正`);
+  }
   if (!ORIGINS.includes(c.origin)) errors.push(`${where}: origin が不正 (${c.origin})`);
   if (!TYPES.includes(c.type)) errors.push(`${where}: type が不正 (${c.type})`);
   if (!Array.isArray(c.media) || !c.media.length) errors.push(`${where}: media がない`);
@@ -55,7 +61,9 @@ for (const q of questions) {
   if (!q.id) errors.push(`${where}: id がない`);
   if (qids.has(q.id)) errors.push(`${where}: id が重複`);
   qids.add(q.id);
-  if (!q.text) errors.push(`${where}: text がない`);
+  if (q.locale !== undefined && !['ja', 'en'].includes(q.locale)) errors.push(`${where}: locale が不正 (${q.locale})`);
+  if (q.locale !== 'en' && !q.text) errors.push(`${where}: text（日本語）がない`);
+  if (q.locale !== 'ja' && !q.text_en) errors.push(`${where}: text_en（英語）がない`);
   if (!q.when) errors.push(`${where}: when がない`);
   else {
     collectTags(q.when);
@@ -76,21 +84,30 @@ for (const t of usedTags) if (!consoleTags.has(t)) errors.push(`タグ ${t} は�
 for (const t of consoleTags) if (!usedTags.has(t)) warnings.push(`タグ ${t} はどの質問でも使われていない`);
 
 // シェア用ページ（生成済みのときだけ確認）
-const rDir = join(root, 'r');
-if (existsSync(rDir) && readdirSync(rDir).some((f) => f.endsWith('.html'))) {
-  const pages = new Set(readdirSync(rDir).filter((f) => f.endsWith('.html')).map((f) => f.replace(/\.html$/, '')));
+function checkSharePages(dir, label, nameKey) {
+  if (!existsSync(dir) || !readdirSync(dir).some((f) => f.endsWith('.html'))) return;
+  const pages = new Set(readdirSync(dir).filter((f) => f.endsWith('.html')).map((f) => f.replace(/\.html$/, '')));
   for (const c of consoles) {
     if (!pages.has(c.id)) {
-      errors.push(`r/${c.id}.html がない（node tools/build-share.mjs で再生成）`);
+      errors.push(`${label}/${c.id}.html がない（node tools/build-share.mjs で再生成）`);
       continue;
     }
-    const html = readFileSync(join(rDir, `${c.id}.html`), 'utf8');
+    const html = readFileSync(join(dir, `${c.id}.html`), 'utf8');
     for (const m of ['og:title', 'og:description', 'og:image', 'og:url', 'twitter:card']) {
-      if (!html.includes(`"${m}"`)) errors.push(`r/${c.id}.html: ${m} がない`);
+      if (!html.includes(`"${m}"`)) errors.push(`${label}/${c.id}.html: ${m} がない`);
     }
-    if (!html.includes(c.name.replace(/&/g, '&amp;'))) errors.push(`r/${c.id}.html: 機種名が古い（再生成が必要）`);
+    if (!html.includes(escapeHtml(c[nameKey]))) errors.push(`${label}/${c.id}.html: 機種名が古い（再生成が必要）`);
   }
-  for (const p of pages) if (!ids.has(p)) errors.push(`r/${p}.html に対応する機種がない`);
+  for (const p of pages) if (!ids.has(p)) errors.push(`${label}/${p}.html に対応する機種がない`);
+}
+checkSharePages(join(root, 'r'), 'r', 'name');
+checkSharePages(join(root, 'en/r'), 'en/r', 'name_en');
+// 生成物が原本（index.html と consoles.json）と一致しているか
+const expected = buildAll({ dryRun: true });
+for (const [rel, content] of expected) {
+  const file = join(root, rel);
+  if (!existsSync(file)) { errors.push(`${rel} がない（node tools/build-share.mjs で再生成）`); continue; }
+  if (readFileSync(file, 'utf8') !== content) errors.push(`${rel} が古い（node tools/build-share.mjs で再生成）`);
 }
 
 for (const w of warnings) console.log(`警告: ${w}`);

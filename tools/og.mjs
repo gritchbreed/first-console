@@ -1,4 +1,5 @@
-// 共通の OGP 画像 assets/og.png（1200×630）を、ローカルの Chrome（headless）で生成する。
+// 共通の OGP 画像 assets/og.png（日本語版）と assets/og-en.png（英語版、北米版風の配色）を、
+// ローカルの Chrome（headless）で生成する。サイズは 1200×630。
 // 使い方: node tools/og.mjs
 import { writeFileSync, mkdtempSync, rmSync, existsSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -14,7 +15,7 @@ if (!existsSync(CHROME)) {
   process.exit(1);
 }
 
-const html = `<!DOCTYPE html>
+const htmlJa = `<!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <style>
   html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
@@ -48,10 +49,45 @@ const html = `<!DOCTYPE html>
   </div>
 </body></html>`;
 
+const htmlEn = `<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<style>
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    font-family: system-ui, -apple-system, "Helvetica Neue", sans-serif;
+    background:
+      repeating-linear-gradient(180deg, rgba(0,0,0,0.04) 0 3px, transparent 3px 12px),
+      #c8c8d2;
+    color: #25222f;
+    display: flex; align-items: center; justify-content: center; gap: 64px;
+  }
+  .m { width: 300px; height: 279px; }
+  .m svg { width: 100%; height: 100%; }
+  h1 { margin: 0; font-size: 80px; line-height: 1.1; font-weight: 800; letter-spacing: -0.01em; }
+  h1 span {
+    background: linear-gradient(90deg, #5b3f99 0%, #8270c0 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  p { margin: 28px 0 0; font-size: 34px; color: #4a4660; font-weight: 700; }
+  .frame { position: absolute; inset: 24px; box-shadow: 0 0 0 8px #504c63; pointer-events: none; }
+  .bar { position: absolute; left: 24px; right: 24px; bottom: 24px; height: 16px;
+    background: linear-gradient(90deg, #5b3f99 0 50%, #b4a6e2 50% 100%); }
+</style></head>
+<body>
+  <div class="frame"></div>
+  <div class="bar"></div>
+  <div class="m">${mascotSvgString('happy')}</div>
+  <div>
+    <h1>I'll Guess<br>Your <span>First<br>Console</span></h1>
+    <p>Answer a few questions. Hajime guesses.</p>
+  </div>
+</body></html>`;
+
+function render(html, rel) {
 const work = mkdtempSync(join(tmpdir(), 'og-'));
 const htmlPath = join(work, 'og.html');
 writeFileSync(htmlPath, html);
-const out = join(root, 'assets/og.png');
+const out = join(root, rel);
 try {
   execFileSync(CHROME, [
     '--headless=new',
@@ -68,4 +104,8 @@ try {
 } finally {
   rmSync(work, { recursive: true, force: true });
 }
-console.log(`assets/og.png を生成しました（${statSync(out).size} bytes）`);
+console.log(`${rel} を生成しました（${statSync(out).size} bytes）`);
+}
+
+render(htmlJa, 'assets/og.png');
+render(htmlEn, 'assets/og-en.png');

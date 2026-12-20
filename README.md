@@ -3,10 +3,13 @@
 質問に答えていくと、あなたが最初に「自分のもの」にしたゲーム機を、マスコットの「ハジメ」が当てるネタサイトです。
 
 **公開URL**: https://gritchbreed.github.io/first-console/
+**英語版（I'll Guess Your First Console）**: https://gritchbreed.github.io/first-console/en/
 
 - 自分で買った・買ってもらった・お下がり、どれでもOK
 - 国内外の家庭用ゲーム機・携帯機・一部のパソコン・VR機など 97 機種が対象
 - 結果は X でシェアできる（機種名・何問で当てたか・何回目の推測か）
+- 結果画面とシェア用ページから、その機種の Wikipedia の記事に飛べる（記事がある機種のみ）
+- 英語版は英語圏向けにローカライズしている。日本でしか通じない質問は出さず、英語圏のあるある質問を出す。配色は北米版の本体風（日本語版はスーパーファミコン風）
 
 ## 仕組み
 
@@ -24,14 +27,16 @@
 
 | パス | 内容 |
 |---|---|
-| `index.html` / `css/` / `js/main.js` | 画面 |
+| `index.html` / `css/` / `js/main.js` | 画面（`index.html` は日本語版で、英語版の原本も兼ねる） |
+| `js/i18n.js` | 画面の文言（日本語・英語） |
+| `en/index.html` | 英語版トップ（`index.html` から生成する生成物。直接編集しない） |
 | `js/engine.js` | 推論エンジン（DOM 非依存） |
 | `js/share.js` | X シェアの文面と URL（DOM 非依存） |
 | `js/mascot.js` | ハジメのドット絵 |
 | `data/consoles.json` | 機種データ |
 | `data/questions.json` | 質問データ |
-| `r/<id>.html` | 機種ごとのシェア用ページ（OGP 付き、生成物） |
-| `assets/og.png` / `assets/favicon.svg` | OGP 画像とファビコン（生成物） |
+| `r/<id>.html` / `en/r/<id>.html` | 機種ごとのシェア用ページ（日本語・英語、OGP 付き、生成物） |
+| `assets/og.png` / `assets/og-en.png` / `assets/favicon.svg` | OGP 画像（日本語・英語）とファビコン（生成物） |
 | `tools/` | 検証・シミュレーション・生成ツール |
 | `test/` | 単体テスト（`node:test`） |
 
@@ -42,21 +47,30 @@
 ```sh
 npm run serve      # http://localhost:8000/ で確認（file:// では動かない）
 npm test           # 単体テスト
-npm run validate   # データ整合性チェック（シェア用ページの有無も確認）
-npm run simulate   # 全機種の的中率と平均質問数
-npm run build      # シェア用ページ・ファビコン・OGP 画像を再生成（OGP は Google Chrome を使う）
+npm run validate   # データ整合性チェック（生成物が最新かどうかも確認）
+npm run simulate   # 全機種の的中率と平均質問数（英語版は npm run simulate -- --lang en）
+npm run build      # 英語版トップ・シェア用ページ・ファビコン・OGP 画像を再生成（OGP は Google Chrome を使う）
+node tools/check-wiki.mjs          # Wikipedia の記事名が実在するか確認（--write でリダイレクトを正式名に直す）
 ```
 
-データ（`data/*.json`）を変えたら、`npm run build` → `npm run validate` → `npm test` → `npm run simulate` の順に実行してください。
+データ（`data/*.json`）や `index.html` を変えたら、`npm run build` → `npm run validate` → `npm test` → `npm run simulate` の順に実行してください。
+
+- 英語版トップ（`en/index.html`）は、`index.html` の `data-i18n` 属性の付いた要素を `js/i18n.js` の `PAGE_EN` に置き換えて作ります。画面に文言を足すときは、`index.html` に `data-i18n="キー"` を付けて、`PAGE_EN` に英語を書いてください。付け忘れると `npm run build` がエラーで止まります。
+- `tools/check-wiki.mjs` は、ja/en の Wikipedia の API に記事名だけを送ります（50件ずつ、1秒間隔）。
 
 ### データの書き方
 
 ```json
-{ "id": "fc", "name": "ファミリーコンピュータ（NES）", "maker": "任天堂", "origin": "jp",
+{ "id": "fc", "name": "ファミリーコンピュータ（NES）", "name_en": "NES (Famicom)",
+  "maker": "任天堂", "maker_en": "Nintendo", "origin": "jp",
   "year": { "jp": 1983, "na": 1985, "eu": 1986 }, "end": 1993,
   "type": "home", "media": ["cartridge"], "sales": 61.91,
-  "tags": ["blow-cartridge", "mic-controller:0.8"], "comment": "…", "verified": true }
+  "tags": ["blow-cartridge", "mic-controller:0.8"], "comment": "…", "comment_en": "…",
+  "wiki": { "ja": "ファミリーコンピュータ", "en": "Nintendo Entertainment System" }, "verified": true }
 ```
+
+- `name_en` / `maker_en` / `comment_en`：英語版で表示する名前・メーカー・コメント
+- `wiki`：Wikipedia の記事名。記事がない言語のキーは書かない。日本語版は日本語の記事を優先し、なければ英語の記事にリンクする（「Wikipedia（英語）で見る」）。英語版は英語の記事だけにリンクする
 
 - `end`：その機種が主に売られていた期間の終わり。時代を聞く質問で使う
 - `tags`：`タグ:強さ`（0〜1）で、当てはまり具合を表せる
@@ -64,21 +78,26 @@ npm run build      # シェア用ページ・ファビコン・OGP 画像を再�
 
 ```json
 { "id": "q_blow", "text": "カセットの端子に息を吹きかけたことがある？",
+  "text_en": "Did you ever blow into a cartridge to make it work?",
   "when": { "tag": "blow-cartridge" }, "p": [0.88, 0.06], "weight": 1.15, "overrides": { "md": 0.7 } }
 ```
 
+- `locale`：`"ja"` なら日本語版だけ、`"en"` なら英語版だけで出す。書かなければ両方で出す。日本語版だけの質問は `text_en` が、英語版だけの質問は `text` がいらない
+
 - `when`：条件。`tag` / `attr`（`eq`・`ne`・`in`）/ `era` / `nameHasDigit` / `any` / `all` / `not` を組み合わせられ、`w` で弱められる
 - `p`：条件に当てはまる場合と当てはまらない場合の、「はい」と答える確率
-- `weight`：選ばれやすさの補正。あるある系は大きく、直球の質問は小さくしている
+- `weight`：選ばれやすさの補正。あるある系は大きく、直球の質問は小さく（0.6）している
 
 ## シミュレーション結果（2026-12-20 時点、1機種あたり10回）
 
-| 回答モデル | 的中率 | 販売台数で重み付け | 平均質問数 |
-|---|---|---|---|
-| ideal（条件どおりに答える） | 100.0% | 100.0% | 10.7 |
-| model（確率どおりに答える） | 98.9% | 99.5% | 13.8 |
-| noisy（2割の質問でランダムに答える） | 89.5% | 95.8% | 16.8 |
-| drift（15%の質問でデータと逆の認識） | 86.4% | 94.5% | 16.9 |
+日本語版（質問200問）と英語版（質問191問）。
+
+| 回答モデル | 日本語版 的中率 | 販売台数で重み付け | 平均質問数 | 英語版 的中率 | 販売台数で重み付け | 平均質問数 |
+|---|---|---|---|---|---|---|
+| ideal（条件どおりに答える） | 100.0% | 100.0% | 11.3 | 100.0% | 100.0% | 11.5 |
+| model（確率どおりに答える） | 97.8% | 99.0% | 15.1 | 97.8% | 99.4% | 15.3 |
+| noisy（2割の質問でランダムに答える） | 90.2% | 95.2% | 18.2 | 90.9% | 96.4% | 18.5 |
+| drift（15%の質問でデータと逆の認識） | 85.9% | 93.9% | 17.7 | 86.2% | 94.2% | 17.2 |
 
 これは「データが現実と合っている」ことを前提にした数字です。実際の人の記憶や認識とデータがずれていれば、的中率はこれより下がります。当たりにくいのは、海外の古い機種や販売台数の少ない機種（アストロケード、GP32、スーパーグラフィックスなど）です。
 
@@ -89,11 +108,12 @@ npm run build      # シェア用ページ・ファビコン・OGP 画像を再�
 - 推計値を含むもの（Xbox One・Xbox Series・PS Vita・Meta Quest など）は、公式発表の数字ではありません。
 - ゲームボーイとゲームボーイカラーは、任天堂が合算値（118.69M）しか出していません。そのためゲームボーイには「GBC 発売前時点の台数」を、ゲームボーイカラーには「合算値からそれを引いた概算」を入れています。
 - 周辺機器（ディスクシステム・メガCD など）、復刻版のミニ機、LSI ゲーム（たまごっちなど）、スマートフォンは対象外です。マイナーチェンジ版（ゲームボーイポケット、DS Lite、Switch Lite など）は元の機種にまとめています。
+- Wikipedia の記事名は、2026-12-20 に `tools/check-wiki.mjs` で実在を確認しました（日本語 86 機種・英語 96 機種。どちらもない機種は 0）。
 - **機種データには誤りが含まれる可能性があります。** 見つけたら Issue で教えてください。
 
 ## 免責
 
-記載の製品名・会社名は各社の商標または登録商標です。本サイトは各社とは関係のない、ファンメイドのネタサイトです。ゲーム機の公式画像やロゴは使っていません。
+記載の製品名・会社名は各社の商標または登録商標です。本サイトは各社とは関係のない、ファンメイドのネタサイトです。ゲーム機の公式画像やロゴは使っていません。配色は本体の色の雰囲気を借りているだけで、ロゴや製品名などのブランド表現は使っていません。
 
 ## ライセンス
 

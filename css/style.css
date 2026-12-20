@@ -13,6 +13,9 @@
   --yellow: #f2b705;
   --green: #16924a;
   --blue: #2457b3;
+  --score: #b8262a;
+  --dot-unknown: #a9a8a4;
+  --logo-accent: linear-gradient(90deg, #ff6b6b 0 25%, var(--yellow) 25% 50%, #4cd07d 50% 75%, #6f9cff 75% 100%);
   --px: 4px;
   font-family: system-ui, -apple-system, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
 }
@@ -59,6 +62,21 @@ body {
   margin: var(--px);
   padding: 12px 12px 18px;
 }
+.app-header:has(.lang-switch) { padding-top: 26px; }
+
+/* 言語の切り替え（ヘッダー右上） */
+.lang-switch {
+  position: absolute;
+  top: 4px;
+  right: 10px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #f1f0ec;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.lang-switch:hover { color: #ffffff; }
+.lang-switch:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
 .app-header::after {
   content: "";
   position: absolute;
@@ -78,9 +96,8 @@ body {
   color: #f1f0ec;
 }
 /* 「当てます」の4文字を4色に */
-.logo span {
-  background: linear-gradient(90deg,
-    #ff6b6b 0 25%, var(--yellow) 25% 50%, #4cd07d 50% 75%, #6f9cff 75% 100%);
+.logo .accent {
+  background: var(--logo-accent);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -193,7 +210,7 @@ body {
 }
 .btn[data-answer="yes"]::before { background: var(--red); }
 .btn[data-answer="probably"]::before { background: var(--yellow); }
-.btn[data-answer="unknown"]::before { background: #a9a8a4; }
+.btn[data-answer="unknown"]::before { background: var(--dot-unknown); }
 .btn[data-answer="probablyNot"]::before { background: var(--green); }
 .btn[data-answer="no"]::before { background: var(--blue); }
 
@@ -261,8 +278,11 @@ body {
   font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   font-weight: 700;
   font-size: 1.1rem;
-  color: #b8262a;
+  color: var(--score);
 }
+.card-wiki { margin-top: 10px !important; font-size: 0.9rem; }
+.card-wiki a { color: var(--blue); font-weight: 700; text-underline-offset: 3px; }
+.card-wiki a:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
 
 .choices { display: flex; flex-wrap: wrap; gap: 12px; padding: 4px; }
 .chip {
@@ -302,6 +322,39 @@ h1.card-name { margin: 0 0 8px; }
   overflow-x: auto;
   user-select: all;
 }
+
+/* 英語版：北米版の本体をモチーフにした、青みがかったグレー＋濃い紫とラベンダー。ロゴなどのブランド表現は使わない */
+[data-theme="snes"] {
+  --body: #c8c8d2;
+  --panel: #e8e8ef;
+  --btn: #f4f4f8;
+  --btn-hover: #ffffff;
+  --line: #504c63;
+  --dark: #3d3950;
+  --text: #25222f;
+  --muted: #4a4660;
+  /* 4色のボタン色の代わりに、紫の濃淡を当てる */
+  --red: #5b3f99;
+  --red-dark: #3a2768;
+  --yellow: #b4a6e2;
+  --green: #8270c0;
+  --blue: #4b3990;
+  --score: #5b3f99;
+  --dot-unknown: #bdbcc6;
+  --logo-accent: linear-gradient(90deg, #d9cff7 0%, #b4a6e2 55%, #9d8be0 100%);
+}
+[data-theme="snes"] .app-header::after {
+  background: linear-gradient(90deg, var(--red) 0 50%, var(--yellow) 50% 100%);
+}
+[data-theme="snes"] .btn-primary:hover { background: #6a4dab; }
+[data-theme="snes"] .meter-fill {
+  background: repeating-linear-gradient(90deg, var(--red) 0 10px, var(--yellow) 10px 20px);
+}
+/* 回答ボタンの飾り：濃い紫→ラベンダー→グレー→濃いグレー→黒に近い紫で、明るさの差を付ける */
+[data-theme="snes"] .btn[data-answer="yes"]::before { background: #5b3f99; }
+[data-theme="snes"] .btn[data-answer="probably"]::before { background: #b4a6e2; }
+[data-theme="snes"] .btn[data-answer="probablyNot"]::before { background: #7b778c; }
+[data-theme="snes"] .btn[data-answer="no"]::before { background: #2c2838; }
 
 @media (prefers-reduced-motion: reduce) {
   .mascot.bounce { animation: none; }
