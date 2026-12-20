@@ -46,6 +46,8 @@ test('priorWeight は販売台数と地域で重み付けする', () => {
   assert.ok(priorWeight(A, 'jp') > priorWeight(B, 'jp'));
   assert.ok(priorWeight(B, 'na') > priorWeight(B, 'jp'));
   assert.ok(priorWeight(B, 'other') > priorWeight(B, 'jp'));
+  // prior の倍率で見込みを下げられる
+  assert.ok(Math.abs(priorWeight({ ...A, prior: 0.4 }, 'jp') - priorWeight(A, 'jp') * 0.4) < 1e-12);
 });
 
 test('entropy と expectedEntropy', () => {

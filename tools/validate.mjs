@@ -43,6 +43,7 @@ for (const c of consoles) {
   if (!Number.isInteger(c.end) || c.end < minYear) errors.push(`${where}: end が不正 (${c.end})`);
   if (c.sales !== null && !(typeof c.sales === 'number' && c.sales > 0)) errors.push(`${where}: sales が不正`);
   if (typeof c.verified !== 'boolean') errors.push(`${where}: verified がない`);
+  if (c.prior !== undefined && !(typeof c.prior === 'number' && c.prior > 0 && c.prior <= 1)) errors.push(`${where}: prior は 0 より大きく 1 以下`);
   for (const [t, w] of parseTags(c.tags)) {
     consoleTags.add(t);
     if (!(w > 0 && w <= 1)) errors.push(`${where}: タグ ${t} の強さが不正 (${w})`);

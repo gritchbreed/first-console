@@ -115,8 +115,9 @@ export function questionProb(q, c, ctx = {}) {
   return clamp(pFalse + (pTrue - pFalse) * d, CONFIG.pMin, CONFIG.pMax);
 }
 
+// 事前確率の重み。prior（0〜1）は「ゲーム機の本流ではない機種」（LSIゲームなど）の見込みを下げる倍率
 export function priorWeight(c, region) {
-  const base = Math.log1p(c.sales ?? CONFIG.nullSales) + 0.1;
+  const base = (Math.log1p(c.sales ?? CONFIG.nullSales) + 0.1) * (c.prior ?? 1);
   let avail = 1;
   if (region === 'other') avail = isAvailable(c, 'other') ? 1 : CONFIG.otherRegionFallback;
   else if (region) avail = isAvailable(c, region) ? 1 : CONFIG.unavailableWeight;
