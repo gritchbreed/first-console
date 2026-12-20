@@ -244,3 +244,14 @@ body {
 
 a.btn { display: block; text-align: center; text-decoration: none; }
 h1.card-name { margin: 0 0 8px; }
+
+.code {
+  margin: 0 0 8px;
+  padding: 10px 12px;
+  background: var(--bg);
+  color: var(--accent);
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 0.9rem;
+  overflow-x: auto;
+  user-select: all;
+}
