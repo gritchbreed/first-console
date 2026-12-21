@@ -49,6 +49,7 @@ npm run serve      # http://localhost:8000/ で確認（file:// では動かな�
 npm test           # 単体テスト
 npm run validate   # データ整合性チェック（生成物が最新かどうかも確認）
 npm run simulate   # 全機種の的中率と平均質問数（英語版は npm run simulate -- --lang en）
+npm run compare    # 単純な二分探索とベイズ推定の比較、質問の種類ごとの絞り込み力と出題割合（日本語版、1分ほどかかる）
 npm run build      # 英語版トップ・シェア用ページ・ファビコン・OGP 画像を再生成（OGP は Google Chrome を使う）
 node tools/check-wiki.mjs          # Wikipedia の記事名が実在するか確認（--write でリダイレクトを正式名に直す）
 ```
