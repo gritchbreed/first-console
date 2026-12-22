@@ -238,5 +238,13 @@
 {"id":"q_pricey","text":"ソフト1本が1万円を超えることがあった？","text_en":"Did some games cost $70 or more back then?","when":{"tag":"pricey-carts"},"p":[0.8,0.1],"weight":1.1},
 {"id":"q_16bit_hype","text":"「16ビット」という言葉にワクワクした？","text_en":"Did the words '16-bit' get you hyped?","when":{"tag":"16bit"},"p":[0.8,0.08],"weight":1.15},
 {"id":"q_tvbuiltin","text":"ゲーム機がテレビと一体になっていて、テレビにそのままカセットを差した？","text_en":"Was the console built right into the TV, so you plugged cartridges straight into the set?","when":{"tag":"tv-builtin"},"p":[0.9,0.02],"weight":1.2},
-{"id":"q_crisp","text":"友達の家のゲーム機より、なぜか画面がくっきりきれいだった？","text_en":"Was the picture weirdly sharper than on your friends' consoles?","when":{"tag":"sharp-picture"},"p":[0.75,0.06]}
+{"id":"q_crisp","text":"友達の家のゲーム機より、なぜか画面がくっきりきれいだった？","text_en":"Was the picture weirdly sharper than on your friends' consoles?","when":{"tag":"sharp-picture"},"p":[0.75,0.06]},
+{"id":"q_laserdisc","text":"LPレコードくらい大きな円盤（レーザーディスク）でゲームを遊んだ？","text_en":"Did you play games from LaserDiscs, the shiny discs as big as vinyl records?","when":{"tag":"laserdisc"},"p":[0.9,0.02],"weight":1.2},
+{"id":"q_pcplusconsole","text":"パソコンなのに、家庭用ゲーム機のカセットをそのまま差して遊べた？","text_en":"Was it a computer that could also play cartridges made for a home console?","when":{"tag":"pc-plus-console"},"p":[0.9,0.03],"weight":1.2},
+{"id":"q_mouseplay","text":"マウスをカチカチ操作して遊んだ？","text_en":"Did you play with a computer mouse?","when":{"tag":"mouse-play"},"p":[0.85,0.05],"overrides":{"sfc":0.25}},
+{"id":"q_minesweeper","text":"『マインスイーパ』や『ソリティア』で、延々と時間をつぶした？","text_en":"Did you waste hours on Minesweeper or Solitaire?","when":{"tag":"minesweeper"},"p":[0.85,0.05],"weight":1.25},
+{"id":"q_othello","text":"本体に『オセロ』が最初から入っていた？","text_en":"Did it come with Othello (Reversi) built in?","when":{"tag":"othello-builtin"},"p":[0.92,0.03]},
+{"id":"q_tlever","text":"本体の取っ手を左手で握り、右手でT字型のレバーを動かした？","text_en":"Did you hold a grip on the console with one hand and work a T-shaped lever with the other?","when":{"tag":"t-lever"},"p":[0.88,0.03]},
+{"id":"q_lightbuttons","text":"光るボタンがずらっと並んでいて、押して三目並べや曲作りをした？","text_en":"Did it have a grid of light-up buttons for tic-tac-toe and making tunes?","when":{"tag":"light-buttons"},"p":[0.9,0.03],"weight":1.2},
+{"id":"q_handsfree","text":"コントローラーを持たず、カメラの前で体を動かして遊んだ？","text_en":"Did you play with no controller, just moving in front of a camera?","when":{"tag":"hands-free"},"p":[0.92,0.03],"weight":1.15,"overrides":{"x360":0.35,"xone":0.2}}
 ]
